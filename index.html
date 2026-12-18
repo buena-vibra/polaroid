@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buena Vibra × Flow Up · La tua Polaroid</title>
+<meta name="theme-color" content="#1C2636">
+<style>
+@font-face{font-family:Gill;src:url(font/gill-sans.otf);font-weight:400;font-display:swap}
+@font-face{font-family:Gill;src:url(font/gill-sans-medium.otf);font-weight:600;font-display:swap}
+:root{--cream:#FEFCEC;--navy:#1C2636;--navy-2:#26324A;--rust:#9E4026;--yellow:#F0C954;--paper:#F2EDE1;--muted:#A9AAB0;--hand:'Bradley Hand','Segoe Print','Comic Sans MS',cursive;
+  --bg:var(--navy);--ink:var(--cream);--ink-2:#D3D3CC;--carta:var(--paper)}
+/* camera oscura finché la foto si sviluppa, poi si accende la luce */
+.luce{--bg:var(--paper);--ink:var(--navy);--ink-2:#4A5468;--muted:#5E6676;--carta:#fff}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);transition:background-color 1.2s ease,color 1.2s ease;font-family:Gill,'Gill Sans',system-ui,sans-serif;min-height:100svh;display:flex;justify-content:center}
+main{width:100%;max-width:420px;padding:20px 24px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+header{width:100%;display:flex;align-items:center;justify-content:space-between}
+header img{height:30px}
+header span{font-weight:600;font-size:13px;letter-spacing:.16em;color:var(--muted)}
+.passi{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.passi i{width:24px;height:3px;background:var(--navy-2)}
+.passi i.on{background:var(--yellow)}
+.luce .passi{display:none}
+h1{font-weight:400;font-size:30px;line-height:1.1;text-wrap:balance}
+.sub{font-size:17px;line-height:1.4;color:var(--ink-2);max-width:320px;margin:6px auto 0;text-wrap:balance}
+
+/* la Polaroid sulla pagina */
+.pol-wrap{position:relative;padding-top:10px}
+.tape{position:absolute;left:50%;top:-2px;width:96px;height:28px;background:rgba(240,201,84,.75);transform:translateX(-50%) rotate(-3deg);z-index:2}
+.pol{container-type:inline-size;width:min(78vw,320px,44vh);width:min(78vw,320px,48svh);transition:width .5s cubic-bezier(.2,.8,.2,1),background-color 1.2s ease;background:var(--carta);padding:12px 12px 0;transform:rotate(-1.5deg)}
+.passo1 .pol{width:min(64vw,250px,34vh);width:min(64vw,250px,38svh)}
+.passo1 .shot{aspect-ratio:1.25}
+.passo1 .caption{height:36px}
+.luce .pol{width:min(66vw,280px,32vh);width:min(66vw,280px,36svh)}
+.pol.out{animation:esce .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes esce{from{transform:translateY(-36px) rotate(0);opacity:.3}to{transform:translateY(0) rotate(-1.5deg);opacity:1}}
+.shot{position:relative;aspect-ratio:1;background:#16130F;overflow:hidden}
+.shot video,#foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot video{transform:scaleX(-1)}
+#foto{opacity:0;filter:sepia(.9) saturate(.3) contrast(.55) brightness(.4) blur(3px)}
+#foto.dev{opacity:1;filter:sepia(0) saturate(1) contrast(1) brightness(1) blur(0);transition:opacity .8s ease-out,filter 6s cubic-bezier(.4,0,.2,1)}
+.vuota{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 8px 4px;text-align:center;color:var(--cream);font-size:16px;line-height:1.4}
+.premi-mano{font-family:var(--hand);font-weight:700;font-size:16px;font-size:8cqw;line-height:1.2;text-align:center}
+.premi-mano span{display:block;font-weight:400;font-size:12px;font-size:5.6cqw;opacity:.75;margin-bottom:2px;white-space:nowrap}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:88px;color:var(--cream);text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.caption{position:relative;height:74px;padding-top:13px;text-align:center;color:var(--navy)}
+.hand{font-family:var(--hand);font-weight:700;font-size:18px;font-size:8.6cqw;line-height:1.1;white-space:nowrap;opacity:0;transition:opacity 1.5s ease}
+.data{position:absolute;right:10px;bottom:8px;font-family:var(--hand);font-size:13px;color:#5E6676}
+.sole{position:absolute;left:10px;bottom:8px;width:18px;opacity:.75}
+.show{opacity:1}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+.flash.on{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+
+/* moduli e pulsanti */
+form,.blocco{width:100%;display:flex;flex-direction:column;gap:12px;text-align:left}
+label{font-size:14px;color:#D3D3CC;display:flex;flex-direction:column;gap:6px}
+input{font:inherit;font-size:18px;padding:14px;border:2px solid #5E6676;border-radius:0;background:transparent;color:var(--ink);width:100%}
+input:focus{outline:none;border-color:var(--yellow)}
+input[aria-invalid=true]{border-color:var(--rust)}
+button{font:inherit;font-weight:600;font-size:18px;letter-spacing:.03em;padding:16px;border:0;border-radius:0;background:var(--yellow);color:var(--navy);width:100%;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.err{color:#E2A680;font-size:15px;text-align:center}
+.err:empty{display:none}
+.nota{font-size:13px;line-height:1.45;color:var(--muted);text-align:center}
+.scatto{width:76px;height:76px;padding:0;border-radius:50%;background:var(--cream);border:6px solid var(--navy);box-shadow:0 0 0 3px var(--cream)}
+.scatto{display:flex;align-items:center;justify-content:center;color:var(--navy)}
+.scatto:disabled{opacity:.35}
+.svil{font-family:var(--hand);font-size:20px;color:var(--muted)}
+
+/* premio */
+.premio{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.premio p{font-size:16px;line-height:1.4;color:var(--ink-2);text-wrap:balance}
+.luce h1{font-size:34px;background:linear-gradient(var(--yellow),var(--yellow)) 50% 78%/100% 36% no-repeat;padding:0 10px;display:inline-block}
+.premio h2{font-size:17px;font-weight:600}
+.premio ol{list-style:none;padding:0;width:100%;display:flex;flex-direction:column;gap:8px;counter-reset:n;text-align:left}
+.premio li{counter-increment:n;display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.25}
+.premio li::before{content:counter(n);flex:none;width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--navy);color:var(--cream);font-weight:600;font-size:14px;padding-top:3px}
+.premio li b{font-weight:600;white-space:nowrap}
+.azioni{width:100%;display:flex;gap:8px}
+.azioni button{flex:1;padding-left:8px;padding-right:8px}
+.segui{display:flex;align-items:center;padding:0 16px;border:2px solid var(--navy);color:var(--navy);font-weight:600;font-size:17px;text-align:center;text-decoration:none}
+.segui:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (max-height:740px){
+  main{gap:14px;padding-top:14px}
+  h1{font-size:26px}
+  .sub{font-size:16px}
+  .passo1 .pol{width:min(60vw,30vh);width:min(60vw,32svh)}
+  .luce .pol{width:min(60vw,29vh);width:min(60vw,29svh)}
+  .luce h1{font-size:30px}
+  .caption{height:62px;padding-top:10px}
+  .scatto{width:68px;height:68px}
+  form,.blocco{gap:10px}
+  input{padding:10px 12px}
+  button{padding:14px}
+}
+@media (max-height:620px){
+  main{gap:10px;padding-top:10px}
+  h1{font-size:23px}
+  .sub{font-size:15px;margin-top:4px}
+  header img{height:24px}
+  .passo1 .pol{width:min(56vw,30svh)}
+  .tape{height:20px;width:72px}
+  label{gap:3px}
+  form,.blocco,.premio{gap:8px}
+  .luce h1{font-size:27px}
+  .premio p,.premio li{font-size:15px}
+  .premio ol{gap:5px}
+  .premio li::before{width:22px;height:22px}
+}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.pol.out{animation:none}#foto.dev{transition-duration:.8s}.flash.on{animation:none}}
+</style>
+</head>
+<body class="passo1">
+<div class="flash" id="flash"></div>
+<main>
+  <header>
+    <img id="logo" src="logo-cream.svg" alt="Buena Vibra">
+    <span id="chi">× FLOW UP</span>
+  </header>
+
+  <div class="passi" aria-hidden="true"><i id="p1" class="on"></i><i id="p2"></i><i id="p3"></i></div>
+
+  <div aria-live="polite">
+    <h1 id="titolo">Vuoi vincere un viaggio gratis in Marocco?</h1>
+    <p class="sub" id="sub">Prima scrivi nome, cognome e WhatsApp, poi scatta la Polaroid.</p>
+  </div>
+
+  <div class="pol-wrap">
+    <div class="tape"></div>
+    <div class="pol" id="pol">
+      <div class="shot">
+        <video id="video" playsinline muted autoplay hidden></video>
+        <img id="foto" alt="La tua Polaroid" hidden>
+        <div class="vuota" id="vuota"><p class="premi-mano" id="premi-mano"><span>sotto potrebbe esserci scritto…</span>volo gratis<br>maglietta<br>il viaggio completo</p><p id="vuota-msg" role="status" hidden></p></div>
+        <div class="count" id="count" aria-live="assertive"></div>
+      </div>
+      <div class="caption">
+        <img class="sole" src="sole.png" alt="">
+        <span class="hand" id="hand"></span>
+        <span class="data">19.12.26</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- passo 1: i dati -->
+  <form id="dati" novalidate>
+    <label>Nome e cognome<input id="nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="Giulia Rossi" required></label>
+    <label>Numero di telefono (WhatsApp)<input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="333 123 4567" required></label>
+    <p class="err" id="err" role="alert"></p>
+    <button id="avanti" type="submit">Ora il selfie</button>
+    <p class="nota">Uno scatto a testa. Ti scriviamo per il premio e teniamo una copia della Polaroid.</p>
+  </form>
+
+  <!-- passo 2: il selfie -->
+  <section class="blocco" id="selfie" hidden>
+    <div style="display:flex;justify-content:center"><button class="scatto" id="scatta" type="button" aria-label="Scatta il selfie" disabled><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+    <div class="blocco" id="senza" hidden>
+      <button id="apri-foto" type="button">Scatta la foto</button>
+      <button class="ghost" id="riprova" type="button">Riprova ad accendere la camera</button>
+      <input id="file" type="file" accept="image/*" capture="user" hidden>
+    </div>
+  </section>
+
+  <!-- passo 3: il premio -->
+  <p class="svil" id="svil" hidden>si sta sviluppando…</p>
+  <section class="premio" id="premio" hidden aria-live="polite">
+    <p id="r-desc"></p>
+    <h2>Per riscattare il premio</h2>
+    <ol>
+      <li><span id="come">Salva la Polaroid</span></li>
+      <li><span>Mettila nelle Storie e tagga <b>@___buena__vibra___</b></span></li>
+      <li><span>Ti scriviamo noi su WhatsApp</span></li>
+    </ol>
+    <div class="azioni"><button id="salva" type="button">Salva la Polaroid</button><a class="segui" href="https://www.instagram.com/___buena__vibra___/" target="_blank" rel="noopener" aria-label="Seguici su Instagram">Seguici</a></div>
+    <p class="nota">Siamo qui alla corsa: ci riconosci dalle magliette.</p>
+  </section>
+</main>
+
+<script>
+// Testi dei premi. Il premio e le probabilità li decide il foglio Google (apps-script.gs), non il telefono.
+// mano = cosa si scrive a mano sulla Polaroid.
+const PREMI = {
+  V: {mano:'viaggio in Marocco',
+      desc:'Volo e settimana con Buena Vibra in Marocco. Non ci crediamo nemmeno noi.'},
+  A: {mano:'volo gratis per il Marocco',
+      desc:'Lo paghiamo noi, quando parti con un nostro viaggio entro giugno 2027.'},
+  M: {mano:'maglietta Buena Vibra',
+      desc:'Quella con scritto Your vibe attracts your tribe.'},
+  S: {mano:'50 € sul prossimo viaggio',
+      desc:'Sul tuo prossimo viaggio con Buena Vibra, fino a giugno 2027.'},
+  F: {mano:'ci vediamo alla festa',
+      desc:'Sei in lista per la prossima festa Buena Vibra a Torino. Ti scriviamo noi data e posto.'},
+};
+// URL della Web App Google (finisce con /exec). Vuoto = modalità prova: premio a caso, non si salva niente.
+const SHEET_URL = '';
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const video = $('video'), foto = $('foto');
+const leggi = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const togli = k => { try { localStorage.removeItem(k); } catch {} };
+
+if (!SHEET_URL) $('chi').textContent = 'PROVA';
+
+// Riconosce il telefono: se ricarica la pagina ritrova il suo premio.
+const dispositivo = leggi('bv-id') || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+scrivi('bv-id', dispositivo);
+
+function passo(n){
+  document.body.classList.toggle('passo1', n === 1);
+  ['p1','p2','p3'].forEach((id, i) => $(id).classList.toggle('on', i < n));
+  $('dati').hidden = n !== 1; $('selfie').hidden = n !== 2;
+  scrollTo(0, 0);
+}
+function testi(titolo, sub){ $('titolo').textContent = titolo; $('sub').textContent = sub; $('sub').hidden = !sub; }
+
+/* ---------- il foglio Google ---------- */
+async function chiama(dati){
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), dati.foto ? 60000 : 15000);
+  try { return await (await fetch(SHEET_URL, {method:'POST', body:JSON.stringify({...dati, dispositivo}), signal:stop.signal})).json(); }
+  finally { clearTimeout(t); }
+}
+// Insiste finché il foglio risponde. Richiedere è sicuro: lo stesso telefono riceve sempre lo stesso premio.
+async function gioca(u){
+  if (!SHEET_URL){
+    const id = new URLSearchParams(location.search).get('premio') || (Math.random() < 0.05 ? 'M' : 'A');
+    return {id, codice:'BV-PROVA'};
+  }
+  for (;;){
+    try { const r = await chiama({azione:'gioca', ...u}); if (r.id || r.gia) return r; } catch {}
+    await sleep(3000);
+  }
+}
+
+/* ---------- passo 1: nome, cognome e WhatsApp ---------- */
+const TITOLO = $('titolo').textContent, SUB = $('sub').textContent;
+let utente = null, partita = null;
+$('dati').addEventListener('submit', e => {
+  e.preventDefault();
+  const nome = $('nome').value.trim().replace(/\s+/g, ' '), tel = $('tel').value.trim();
+  const cifre = tel.replace(/\D/g, '').length, telOk = cifre >= 9 && cifre <= 15;
+  const nomeOk = nome.split(' ').filter(p => /\p{L}/u.test(p)).length > 1;
+  $('nome').setAttribute('aria-invalid', !nomeOk); $('tel').setAttribute('aria-invalid', !telOk);
+  $('err').textContent = !nomeOk ? 'Scrivi nome e cognome.' : !telOk ? 'Controlla il numero: ci serve per scriverti del premio.' : '';
+  if (!nomeOk || !telOk){ $(nomeOk ? 'tel' : 'nome').focus(); return; }
+  utente = {nome, tel}; scrivi('bv-utente', utente);
+  document.activeElement.blur();
+  avvia();
+  passo(2);
+  testi('Ora il selfie', 'Premi il pulsante e guarda in camera: tre secondi e scatta.');
+  apriCamera();
+});
+
+// Il premio si chiede subito, mentre la persona si mette in posa: quando la foto è sviluppata è già arrivato.
+function avvia(){
+  const mia = partita = gioca(utente);
+  mia.then(r => { if (r.gia && partita === mia) giaGiocato(); });
+}
+function giaGiocato(){
+  spegni(); togli('bv-polaroid'); turno++;
+  foto.hidden = true; $('svil').hidden = true; $('vuota').hidden = false; $('premi-mano').hidden = false; $('vuota-msg').hidden = true;
+  testi(TITOLO, SUB); passo(1);
+  $('nome').setAttribute('aria-invalid', true); $('tel').setAttribute('aria-invalid', true);
+  $('err').textContent = 'Questo nome o questo numero ha già giocato. Se non sei stato tu, cercaci: abbiamo le magliette Buena Vibra.';
+}
+
+/* ---------- passo 2: fotocamera e scatto ---------- */
+let stream = null, turno = 0; // turno: se si torna al passo 1, quello che era in corso si ferma
+function spegni(){ stream?.getTracks().forEach(t => t.stop()); stream = null; video.hidden = true; $('scatta').disabled = true; $('count').textContent = ''; }
+
+async function apriCamera(){
+  const mio = ++turno;
+  spegni();
+  $('premi-mano').hidden = true; $('vuota').hidden = false; $('vuota-msg').hidden = false;
+  $('vuota-msg').textContent = 'Tocca “Consenti” per accendere la fotocamera';
+  $('senza').hidden = true; $('scatta').hidden = false;
+  // camera che non risponde: dopo 8 secondi compare anche l'altra strada
+  setTimeout(() => { if (mio === turno && $('scatta').disabled){ $('scatta').hidden = true; $('senza').hidden = false; } }, 8000);
+  let s;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:1280}, height:{ideal:1280}}, audio:false});
+    if (mio !== turno){ s.getTracks().forEach(t => t.stop()); return; }
+    stream = s; video.srcObject = s; video.hidden = false;
+    await video.play();
+    if (video.readyState < 2) await new Promise(r => video.addEventListener('loadeddata', r, {once:true}));
+    if (mio === turno){ $('vuota').hidden = true; $('senza').hidden = true; $('scatta').hidden = false; $('scatta').disabled = false; }
+  } catch {
+    if (mio !== turno) return;
+    // permesso negato, o browser dentro un'app che non accende la camera: si usa la fotocamera del telefono
+    spegni();
+    $('vuota-msg').textContent = 'La camera qui non si accende. Scatta con quella del telefono.';
+    $('sub').hidden = true; $('scatta').hidden = true; $('senza').hidden = false;
+  }
+}
+$('riprova').addEventListener('click', apriCamera);
+// telefono bloccato o app cambiata a metà: la camera si spegne da sola, al ritorno si riaccende
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && stream && stream.getTracks()[0].readyState === 'ended') apriCamera();
+});
+
+$('apri-foto').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async () => {
+  const f = $('file').files[0]; $('file').value = '';
+  if (!f) return;
+  const img = new Image(); img.src = URL.createObjectURL(f);
+  try { await img.decode(); } catch { $('vuota-msg').textContent = 'Questa foto non si apre. Riprova.'; return; }
+  scattata(quadrata(img, img.naturalWidth, img.naturalHeight, false));
+  URL.revokeObjectURL(img.src);
+});
+
+$('scatta').addEventListener('click', async () => {
+  const mio = turno;
+  $('scatta').disabled = true;
+  for (const n of [3, 2, 1]){ $('count').textContent = n; await sleep(800); if (mio !== turno) return; }
+  $('count').textContent = '';
+  if (!video.videoWidth || stream.getTracks()[0].readyState === 'ended') return apriCamera();
+  const src = quadrata(video, video.videoWidth, video.videoHeight, true); // come allo specchio, come la vede chi si scatta
+  $('flash').classList.add('on');
+  scattata(src);
+});
+
+function quadrata(da, w, h, specchio){
+  const c = document.createElement('canvas'), n = 720, m = Math.min(w, h);
+  c.width = c.height = n;
+  const x = c.getContext('2d');
+  if (specchio){ x.translate(n, 0); x.scale(-1, 1); }
+  x.drawImage(da, (w - m) / 2, (h - m) / 2, m, m, 0, 0, n, n);
+  pellicola(c);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
+// L'aspetto delle Polaroid d'archivio: un po' morbida, neri sbiaditi, ombre fredde e luci calde-rosate,
+// colori meno accesi, angoli più scuri, grana e il segno della chimica sui bordi.
+function pellicola(c){
+  const n = c.width, x = c.getContext('2d');
+  const t = document.createElement('canvas'); t.width = t.height = Math.round(n * 0.8); // morbidezza: giù e su di risoluzione
+  t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(t, 0, 0, n, n);
+  const im = x.getImageData(0, 0, n, n), d = im.data;
+  const bordo = Array.from({length: 4}, () => Array.from({length: n}, (_, i) => 0.012 + 0.02 * Math.abs(Math.sin(i / 37 + Math.random() * 0.4)))); // spessore irregolare dei 4 bordi
+  for (let y = 0; y < n; y++) for (let k = 0; k < n; k++){
+    const i = (y * n + k) * 4;
+    let r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+    const l = 0.3 * r + 0.59 * g + 0.11 * b;
+    r = l + (r - l) * 0.86; g = l + (g - l) * 0.86; b = l + (b - l) * 0.86;      // colori meno accesi
+    const ombra = (1 - l) ** 2, luce = l ** 2;
+    r += -0.015 * ombra + 0.035 * luce; g += 0.005 * ombra - 0.008 * luce; b += 0.03 * ombra + 0.018 * luce; // ombre ciano, luci rosate
+    r = 0.1 + r * 0.87; g = 0.09 + g * 0.86; b = 0.1 + b * 0.85;          // neri sbiaditi, bianchi mai pieni
+    const dx = k / n - 0.5, dy = y / n - 0.5, v = 1 - 0.09 * (Math.sqrt(dx * dx + dy * dy) / 0.707) ** 2.4; // angoli scuri
+    const e = Math.min(k / n - bordo[0][y], (n - k) / n - bordo[1][y], y / n - bordo[2][k], (n - y) / n - bordo[3][k]);
+    const chimica = e < 0 ? 0.88 : e < 0.02 ? 0.88 + 0.12 * (e / 0.02) : 1;     // bordo irregolare della chimica
+    const gr = (Math.random() - 0.5) * 0.03;                                   // grana
+    d[i]     = 255 * Math.min(1, Math.max(0, r * v * chimica + gr + (1 - chimica) * 0.05));
+    d[i + 1] = 255 * Math.min(1, Math.max(0, g * v * chimica + gr));
+    d[i + 2] = 255 * Math.min(1, Math.max(0, b * v * chimica + gr));
+  }
+  x.putImageData(im, 0, 0);
+}
+
+/* ---------- passo 3: sviluppo e premio ---------- */
+let pronta = null; // la Polaroid finita, già composta: così "Salva" si apre subito
+function scattata(src){
+  spegni();
+  if (SHEET_URL) scrivi('bv-polaroid', {foto:src, utente}); // da qui, anche ricaricando, il selfie è fatto
+  sviluppa(src);
+}
+
+async function sviluppa(src){
+  const mio = ++turno;
+  passo(3); $('vuota').hidden = true;
+  testi('Non muoverti', '');
+  const pol = $('pol'); pol.classList.remove('out'); void pol.offsetWidth; pol.classList.add('out');
+  foto.classList.remove('dev'); foto.src = src; foto.hidden = false;
+  await foto.decode().catch(() => {});
+  requestAnimationFrame(() => requestAnimationFrame(() => foto.classList.add('dev')));
+  $('svil').textContent = 'si sta sviluppando…'; $('svil').hidden = false;
+  const lenta = setTimeout(() => { $('svil').textContent = 'la rete è lenta, tieni aperta la pagina'; }, 12000);
+  // la nostra copia parte mentre la foto si sviluppa: se poi chiude la pagina, ce l'abbiamo già
+  const arrivo = partita.then(r => {
+    if (r.gia || mio !== turno) return;
+    const dati = {id:r.id, codice:r.codice, foto:src};
+    if (SHEET_URL) scrivi('bv-polaroid', dati);
+    pronta = componi(dati);
+    spedisci(dati);
+    return dati;
+  });
+  const [dati] = await Promise.all([arrivo, sleep(5500)]);
+  clearTimeout(lenta);
+  if (dati && mio === turno) rivela(dati);
+}
+
+function rivela(dati){
+  const p = PREMI[dati.id];
+  passo(3); $('vuota').hidden = true; $('svil').hidden = true;
+  foto.src = dati.foto; foto.hidden = false; foto.classList.add('dev');
+  document.body.classList.add('luce'); $('logo').src = 'logo-navy.svg';
+  document.querySelector('meta[name=theme-color]').content = '#F2EDE1';
+  testi('Hai vinto!', '');
+  $('hand').textContent = p.mano; $('hand').classList.add('show');
+  $('r-desc').textContent = p.desc;
+  $('premio').hidden = false;
+}
+
+// La Polaroid finita, uguale per chi la salva e per noi: cornice color carta, foto, scritta a mano, data, sole, codice.
+async function componi(s){
+  const p = PREMI[s.id];
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1320;
+  const x = c.getContext('2d');
+  x.fillStyle = '#F2EDE1'; x.fillRect(0, 0, 1080, 1320);
+  const img = new Image(); img.src = s.foto; await img.decode();
+  x.drawImage(img, 60, 60, 960, 960);
+  const sole = new Image(); sole.src = 'sole.png';
+  try { await sole.decode(); x.globalAlpha = .75; x.drawImage(sole, 60, 1218, 52, 52); x.globalAlpha = 1; } catch {}
+  x.textAlign = 'center'; x.fillStyle = '#1C2636';
+  x.font = "700 62px 'Bradley Hand','Segoe Print',cursive"; x.fillText(p.mano, 540, 1150, 960);
+  x.textAlign = 'right'; x.fillStyle = '#5E6676';
+  x.font = "38px 'Bradley Hand','Segoe Print',cursive"; x.fillText('19.12.26', 1020, 1262);
+  x.textAlign = 'center'; x.font = "24px Gill, 'Gill Sans', sans-serif";
+  x.fillText('BUENA VIBRA × FLOW UP · ' + s.codice, 540, 1262);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+}
+
+// iPhone: il menu di condivisione ha "Salva immagine" (va nelle Foto) e Instagram. Altrove spesso manca, quindi si scarica il file.
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+if (IPHONE) $('come').textContent = 'Salva la Polaroid: tocca “Salva immagine”';
+$('salva').addEventListener('click', async () => {
+  const blob = await pronta;
+  const file = new File([blob], 'polaroid-buena-vibra.jpg', {type:'image/jpeg'});
+  if (IPHONE && navigator.canShare?.({files:[file]})){
+    try { await navigator.share({files:[file]}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  $('salva').textContent = 'Salvata sul telefono';
+});
+
+/* ---------- copia della Polaroid su Drive ---------- */
+const base64 = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(blob); });
+// Riprova finché il foglio non conferma, anche alla prossima apertura. La stessa Polaroid si salva una volta sola.
+async function spedisci(dati){
+  if (!SHEET_URL) return;
+  const foto = await base64(await pronta);
+  for (;;){
+    try { const r = await chiama({azione:'foto', codice:dati.codice, foto}); if (r.ok){ scrivi('bv-polaroid', {...dati, inviata:true}); return; } if (r.errore) return; } catch {}
+    await sleep(10000);
+  }
+}
+
+/* ---------- all'apertura ---------- */
+utente = leggi('bv-utente');
+if (utente){ $('nome').value = utente.nome; $('tel').value = utente.tel; }
+const salvata = SHEET_URL && leggi('bv-polaroid');
+if (salvata?.codice){ pronta = componi(salvata); rivela(salvata); if (!salvata.inviata) spedisci(salvata); }
+else if (salvata){ utente = salvata.utente; avvia(); sviluppa(salvata.foto); }
+</script>
+</body>
+</html>
